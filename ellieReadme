@@ -1,0 +1,3 @@
+This is for use as a library with AutoBC and not run on it's own.
+Numerous memory leaks have been added, they are covered in AutoBC but not here.
+They simply remove the issue of double frees or unnecessary copies in AutoBC

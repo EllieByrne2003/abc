@@ -439,46 +439,48 @@ int Abc_FrameSetMode( Abc_Frame_t * p, int fNameMode )
 ***********************************************************************/
 void Abc_FrameSetCurrentNetwork( Abc_Frame_t * p, Abc_Ntk_t * pNtkNew )
 {
-    Abc_Ntk_t * pNtk, * pNtk2, * pNtk3;
-    int nNetsPresent;
-    int nNetsToSave;
-    char * pValue;
+    // Abc_Ntk_t * pNtk, * pNtk2, * pNtk3;
+    // int nNetsPresent;
+    // int nNetsToSave;
+    // char * pValue;
 
-    if ( p->pNtkCur == pNtkNew )
-        return;
+    // if ( p->pNtkCur == pNtkNew )
+    //     return;
 
-    // link it to the previous network
-    Abc_NtkSetBackup( pNtkNew, p->pNtkCur );
-    // set the step of this network
-    Abc_NtkSetStep( pNtkNew, ++p->nSteps );
+    // TODO remove all backup stuff from header file and other functions
+
+    // // link it to the previous network
+    // Abc_NtkSetBackup( pNtkNew, p->pNtkCur );
+    // // set the step of this network
+    // Abc_NtkSetStep( pNtkNew, ++p->nSteps );
     // set this network to be the current network
     p->pNtkCur = pNtkNew;
 
-    // remove any extra network that may happen to be in the stack
-    pValue = Cmd_FlagReadByName( p, "savesteps" );
-    // if the value of steps to save is not set, assume 1-level undo
-    if ( pValue == NULL )
-        nNetsToSave = 1;
-    else 
-        nNetsToSave = atoi(pValue);
+    // // remove any extra network that may happen to be in the stack
+    // pValue = Cmd_FlagReadByName( p, "savesteps" );
+    // // if the value of steps to save is not set, assume 1-level undo
+    // if ( pValue == NULL )
+    //     nNetsToSave = 1;
+    // else 
+    //     nNetsToSave = atoi(pValue);
     
-    // count the network, remember the last one, and the one before the last one
-    nNetsPresent = 0;
-    pNtk2 = pNtk3 = NULL;
-    for ( pNtk = p->pNtkCur; pNtk; pNtk = Abc_NtkBackup(pNtk2) )
-    {
-        nNetsPresent++;
-        pNtk3 = pNtk2;
-        pNtk2 = pNtk;
-    }
+    // // count the network, remember the last one, and the one before the last one
+    // nNetsPresent = 0;
+    // pNtk2 = pNtk3 = NULL;
+    // for ( pNtk = p->pNtkCur; pNtk; pNtk = Abc_NtkBackup(pNtk2) )
+    // {
+    //     nNetsPresent++;
+    //     pNtk3 = pNtk2;
+    //     pNtk2 = pNtk;
+    // }
 
-    // remove the earliest backup network if it is more steps away than we store
-    if ( nNetsPresent - 1 > nNetsToSave )
-    { // delete the last network
-        Abc_NtkDelete( pNtk2 );
-        // clean the pointer of the network before the last one
-        Abc_NtkSetBackup( pNtk3, NULL );
-    }
+    // // remove the earliest backup network if it is more steps away than we store
+    // if ( nNetsPresent - 1 > nNetsToSave )
+    // { // delete the last network
+    //     Abc_NtkDelete( pNtk2 );
+    //     // clean the pointer of the network before the last one
+    //     Abc_NtkSetBackup( pNtk3, NULL );
+    // }
 }
 
 /**Function*************************************************************
@@ -536,28 +538,32 @@ void Abc_FrameSwapCurrentAndBackup( Abc_Frame_t * p )
 ***********************************************************************/
 void Abc_FrameReplaceCurrentNetwork( Abc_Frame_t * p, Abc_Ntk_t * pNtk )
 {
+    // TODO remove nSteps from frames
     if ( pNtk == NULL )
         return;
 
     if ( Abc_NtkPoNum(pNtk) == 0 )
         Abc_Print( 0, "The current network has no primary outputs. Some commands may not work correctly.\n" );
 
-    // transfer the parameters to the new network
-    if ( p->pNtkCur && Abc_FrameIsFlagEnabled( "backup" ) )
-    {
-        Abc_NtkSetBackup( pNtk, Abc_NtkBackup(p->pNtkCur) );
-        Abc_NtkSetStep( pNtk, Abc_NtkStep(p->pNtkCur) );
-        // delete the current network
+    // // transfer the parameters to the new network
+    // if ( p->pNtkCur && Abc_FrameIsFlagEnabled( "backup" ) )
+    // {
+    //     Abc_NtkSetBackup( pNtk, Abc_NtkBackup(p->pNtkCur) );
+    //     Abc_NtkSetStep( pNtk, Abc_NtkStep(p->pNtkCur) );
+    //     // delete the current network
+    //     Abc_NtkDelete( p->pNtkCur );
+    // }
+    // else
+    // {
+    //     Abc_NtkSetBackup( pNtk, NULL );
+    //     Abc_NtkSetStep( pNtk, ++p->nSteps );
+    //     // delete the current network if present but backup is disabled
+    //     if ( p->pNtkCur )
+    //         Abc_NtkDelete( p->pNtkCur );
+    // }
+    if(p->pNtkCur)
         Abc_NtkDelete( p->pNtkCur );
-    }
-    else
-    {
-        Abc_NtkSetBackup( pNtk, NULL );
-        Abc_NtkSetStep( pNtk, ++p->nSteps );
-        // delete the current network if present but backup is disabled
-        if ( p->pNtkCur )
-            Abc_NtkDelete( p->pNtkCur );
-    }
+
     // set the new current network
     p->pNtkCur = pNtk;
 }

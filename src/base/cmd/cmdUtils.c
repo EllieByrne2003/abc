@@ -138,18 +138,18 @@ int CmdCommandDispatch( Abc_Frame_t * pAbc, int * pargc, char *** pargv )
         }
     }
 
-    // get the backup network if the command is going to change the network
-    if ( pCommand->fChange ) 
-    {
-        if ( pAbc->pNtkCur && Abc_FrameIsFlagEnabled( "backup" ) )
-        {
-            pNetCopy = Abc_NtkDup( pAbc->pNtkCur );
-            Abc_FrameSetCurrentNetwork( pAbc, pNetCopy );
-            // swap the current network and the backup network 
-            // to prevent the effect of resetting the short names
-            Abc_FrameSwapCurrentAndBackup( pAbc );
-        }
-    }
+    // // get the backup network if the command is going to change the network
+    // if ( pCommand->fChange ) 
+    // {
+    //     if ( pAbc->pNtkCur && Abc_FrameIsFlagEnabled( "backup" ) )
+    //     {
+    //         pNetCopy = Abc_NtkDup( pAbc->pNtkCur );
+    //         Abc_FrameSetCurrentNetwork( pAbc, pNetCopy );
+    //         // swap the current network and the backup network 
+    //         // to prevent the effect of resetting the short names
+    //         Abc_FrameSwapCurrentAndBackup( pAbc );
+    //     }
+    // }
 
     // execute the command
     clk = Extra_CpuTimeDouble();
