@@ -18,6 +18,9 @@
 
 ***********************************************************************/
 
+#include <pthread.h>
+#include <string.h>
+
 #include "cnf.h"
 
 ABC_NAMESPACE_IMPL_START
@@ -4534,7 +4537,7 @@ NULL
   SeeAlso     []
 
 ***********************************************************************/
-void Cnf_ReadMsops( char ** ppSopSizes, char *** ppSops )
+void Cnf_ReadMsops_compute( char ** ppSopSizes, char *** ppSops, char ** ppMemory )
 {
     unsigned uMasks[4][2] = {
         { 0x5555, 0xAAAA },
@@ -4580,7 +4583,8 @@ void Cnf_ReadMsops( char ** ppSopSizes, char *** ppSops )
             pPrev = pMemory + k + 1;
         }
     *ppSopSizes = pSopSizes;
-    *ppSops = pSops;
+    *ppSops     = pSops;
+    *ppMemory   = pMemory;
 
     // verify the results - derive truth table from SOP
     for ( i = 1; i < 65536; i++ )
@@ -4601,6 +4605,53 @@ void Cnf_ReadMsops( char ** ppSopSizes, char *** ppSops )
             uTruth |= uCube;
         }
         assert( uTruth == i );
+    }
+}
+/**Function*************************************************************
+
+  Synopsis    [Returns the data for MSOPs of 4-variable functions.]
+
+  Description []
+               
+  SideEffects []
+
+  SeeAlso     []
+
+***********************************************************************/
+void Cnf_ReadMsops( char ** ppSopSizes, char *** ppSops )
+{
+    static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+
+    static char  *s_ppSopSizes = NULL;
+    static char **s_ppSops     = NULL;
+    static char  *s_pMemory    = NULL;
+    static int    Size         = 0;
+
+    // Lock mutex
+    pthread_mutex_lock(&lock);
+
+    // Compute values if needed
+    if(s_ppSopSizes == NULL) {
+        Cnf_ReadMsops_compute(&s_ppSopSizes, &s_ppSops, &s_pMemory);
+        for ( Size = 0; s_Data4[Size] && Size < 100000; Size++ );
+    }
+
+    // Unlock mutex
+    pthread_mutex_unlock(&lock);
+
+    if(ppSopSizes) { 
+        *ppSopSizes = ABC_ALLOC(char, 65536);
+        memcpy(*ppSopSizes, s_ppSopSizes, sizeof(char) * 65536); 
+    }
+
+    if(ppSops) { 
+        char *pMemory = ABC_ALLOC(char, Size * 75);
+        memcpy(pMemory, s_pMemory, Size * 75);
+
+        *ppSops = ABC_ALLOC(char *, 65536);
+
+        for(int i = 0; i < 65536; i++)
+            (*ppSops)[i] = s_ppSops[i] ? pMemory + ( s_ppSops[i] - s_pMemory ) : NULL;
     }
 }
 
