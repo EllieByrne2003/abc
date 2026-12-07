@@ -18,6 +18,7 @@
 
 ***********************************************************************/
 
+#include <pthread.h>
 #include <math.h>
 
 #include "extra.h"
@@ -329,6 +330,7 @@ void Extra_Permutations_rec( char ** pRes, int nFact, int n, char Array[] )
 ***********************************************************************/
 void Extra_TruthPermute_int( int * pMints, int nMints, char * pPerm, int nVars, int * pMintsP )
 {
+    // TODO Ellie, delete this
     int m, v;
     // clean the storage for minterms
     memset( pMintsP, 0, sizeof(int) * nMints );
@@ -350,39 +352,33 @@ void Extra_TruthPermute_int( int * pMints, int nMints, char * pPerm, int nVars, 
   SeeAlso     []
 
 ***********************************************************************/
-unsigned Extra_TruthPermute( unsigned Truth, char * pPerms, int nVars, int fReverse )
+unsigned Extra_TruthPermute(unsigned Truth, char * pPerms, int nVars, int fReverse)
 {
-    unsigned Result;
-    int * pMints;
-    int * pMintsP;
-    int nMints;
-    int i, m;
+    assert(nVars < 6);
+    int nMints = (1 << nVars);
+    int pMintsP[nMints];
 
-    assert( nVars < 6 );
-    nMints  = (1 << nVars);
-    pMints  = ABC_ALLOC( int, nMints );
-    pMintsP = ABC_ALLOC( int, nMints );
-    for ( i = 0; i < nMints; i++ )
-        pMints[i] = i;
+    // clean the storage for minterms
+    memset(pMintsP, 0, sizeof(int) * nMints);
+    // go through minterms and add the variables
+    for(int m = 0; m < nMints; m++)
+        for (int v = 0; v < nVars; v++)
+            if (m & (1 << v))
+                pMintsP[m] |= (1 << pPerms[v]);
 
-    Extra_TruthPermute_int( pMints, nMints, pPerms, nVars, pMintsP );
-
-    Result = 0;
-    if ( fReverse )
+    unsigned Result = 0;
+    if(fReverse)
     {
-        for ( m = 0; m < nMints; m++ )
-            if ( Truth & (1 << pMintsP[m]) )
+        for(int m = 0; m < nMints; m++)
+            if(Truth & (1 << pMintsP[m]))
                 Result |= (1 << m);
     }
     else
     {
-        for ( m = 0; m < nMints; m++ )
-            if ( Truth & (1 << m) )
+        for(int m = 0; m < nMints; m++)
+            if(Truth & (1 << m))
                 Result |= (1 << pMintsP[m]);
     }
-
-    ABC_FREE( pMints );
-    ABC_FREE( pMintsP );
 
     return Result;
 }
@@ -640,8 +636,7 @@ unsigned Extra_TruthCanonNPN( unsigned uTruth, int nVars )
   SeeAlso     []
 
 ***********************************************************************/
-void Extra_Truth4VarNPN( unsigned short ** puCanons, char ** puPhases, char ** puPerms, unsigned char ** puMap )
-{
+void Extra_Truth4VarNPN_compute( unsigned short ** puCanons, char ** puPhases, char ** puPerms, unsigned char ** puMap ) {
     unsigned short * uCanons;
     unsigned char * uMap;
     unsigned uTruth, uPhase, uPerm;
@@ -731,6 +726,58 @@ void Extra_Truth4VarNPN( unsigned short ** puCanons, char ** puPhases, char ** p
         *puMap = uMap;
     else
         ABC_FREE( uMap );
+}
+
+/**Function*************************************************************
+
+  Synopsis    [ Returns the NPN canonical forms for 4-variable functions.]
+
+  Description []
+               
+  SideEffects []
+
+  SeeAlso     []
+
+***********************************************************************/
+void Extra_Truth4VarNPN( unsigned short ** puCanons, char ** puPhases, char ** puPerms, unsigned char ** puMap )
+{
+    static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+
+    static unsigned short *s_puCanons = NULL;
+    static          char  *s_puPhases = NULL;
+    static          char  *s_puPerms  = NULL;
+    static unsigned char  *s_puMap    = NULL;
+
+    // Lock mutex
+    pthread_mutex_lock(&lock);
+
+    // Compute values if needed
+    if(s_puCanons == NULL) {
+        Extra_Truth4VarNPN_compute(&s_puCanons, &s_puPhases, &s_puPerms, &s_puMap);
+    }
+
+    // Unlock mutex
+    pthread_mutex_unlock(&lock);
+
+    if(puCanons) { 
+        *puCanons = ABC_ALLOC(unsigned short, 1<<16);
+        memcpy(*puCanons, s_puCanons, sizeof(unsigned short) * (1<<16)); 
+    }
+
+    if(puPhases) { 
+        *puPhases = ABC_ALLOC(char, 1<<16);
+        memcpy(*puPhases, s_puPhases, sizeof(char) * (1<<16)); 
+    }
+
+    if(puPerms) { 
+        *puPerms = ABC_ALLOC(char, 1<<16);
+        memcpy(*puPerms,  s_puPerms,  sizeof(char) * (1<<16)); 
+    }
+
+    if(puMap) { 
+        *puMap = ABC_ALLOC(unsigned char, 1<<16);
+        memcpy(*puMap,    s_puMap,    sizeof(unsigned char) * (1<<16)); 
+    }
 }
 
 /**Function*************************************************************
