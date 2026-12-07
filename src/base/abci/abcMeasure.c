@@ -204,10 +204,6 @@ void Abc_Ntk4VarTable( Abc_Ntk_t * pNtk )
     unsigned uTruth;
     int i, k, Count = 0;
 
-    unsigned short * puCanons = NULL;
-    unsigned char * puMap = NULL;
-    Extra_Truth4VarNPN( &puCanons, NULL, NULL, &puMap );
-
     // set elementary truth tables
     assert( Abc_NtkPiNum(pNtk) == 4 );
     Abc_AigConst1(pNtk)->pCopy = (Abc_Obj_t *)0xFFFFFFFF;
@@ -233,22 +229,10 @@ void Abc_Ntk4VarTable( Abc_Ntk_t * pNtk )
                 break;
         if ( k == 222 )
             continue;
-/*
-//        if ( uTruth == 1725 )
-        if ( k == 96 )
-        {
-            printf( "%d : ", Vec_PtrSize(vNodes) );
-            Abc_Ntk4VarObjPrint_rec( Abc_ObjFanin0(pObj) );
-            printf( "\n" );
-        }
-*/
+        
         Counters[k]++;
-
-//        Counters[ puMap[uTruth & 0xFFFF] ]++;
         Vec_PtrFree( vNodes );
     }
-    ABC_FREE( puCanons );
-    ABC_FREE( puMap );
 
     Count = 0;
     for ( k = 0; k < 222; k++ )
