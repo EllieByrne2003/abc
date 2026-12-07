@@ -63,9 +63,9 @@ struct Abc_Frame_t_
     char *          sVersion;      // the name of the current version
     char *          sBinary;       // the name of the binary running
     // commands, aliases, etc
-    st__table *      tCommands;     // the command table
-    st__table *      tAliases;      // the alias table
-    st__table *      tFlags;        // the flag table
+    st__table *     tCommands;     // the command table
+    st__table *     tAliases;      // the alias table
+    st__table *     tFlags;        // the flag table
     Vec_Ptr_t *     aHistory;      // the command history
     // the functionality
     Abc_Ntk_t *     pNtkCur;       // the current network
